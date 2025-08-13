@@ -1,0 +1,36 @@
+name: Build Windows EXE (DoggoDash)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main, master ]
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install deps
+        working-directory: app
+        run: npm ci
+
+      - name: Pack Windows EXE
+        working-directory: app
+        run: npm run pack:win
+
+      - name: Zip build output
+        run: |
+          powershell Compress-Archive -Path app\build\* -DestinationPath DoggoDash_Arcade_Windows.zip
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: DoggoDash_Arcade_Windows
+          path: DoggoDash_Arcade_Windows.zip
